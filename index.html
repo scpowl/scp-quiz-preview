@@ -998,8 +998,146 @@ body.quiz-active {
   }
 }
 @media (max-width: 639px) {
+  .quiz-viewport-fixed {
+    padding: 0.45rem 0.5rem 0;
+    gap: 0.45rem !important;
+    transition: height 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .quiz-viewport-fixed .quiz-header {
+    padding: 0.3rem 0.55rem;
+    border-radius: 0.9rem;
+    transition: padding 0.16s ease, opacity 0.16s ease;
+  }
+  .quiz-viewport-fixed .quiz-card {
+    padding: 0.65rem 0.65rem 0;
+    gap: 0.5rem;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: none;
+    overflow: hidden;
+  }
+  .quiz-viewport-fixed .quiz-q-box-wrap {
+    flex: 1 1 0%;
+    min-height: 0;
+    max-height: none;
+  }
   .quiz-viewport-fixed .quiz-q-box {
-    max-height: 36%;
+    flex: 1 1 0%;
+    min-height: 0;
+    max-height: none;
+    padding: 0.75rem 0.85rem;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .quiz-viewport-fixed #quiz-question-text {
+    flex-shrink: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+  .quiz-viewport-fixed #hint-slots-container {
+    max-height: 4.5rem;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* みんはや風：スマホ時は下部に固定ドックする入力バー＋アイコン操作行 */
+  .quiz-viewport-fixed #quiz-form {
+    gap: 0.4rem;
+    margin: 0 -0.65rem;
+    padding: 0;
+  }
+  .quiz-viewport-fixed .quiz-actions-row {
+    order: 1;
+    padding: 0 0.65rem;
+    flex-wrap: nowrap;
+    gap: 0.45rem;
+  }
+  .quiz-viewport-fixed #quiz-input-error {
+    order: 2;
+    padding: 0 0.75rem;
+  }
+  .quiz-viewport-fixed #quiz-input-row {
+    order: 3;
+    padding: 0.45rem 0.55rem max(0.5rem, env(safe-area-inset-bottom, 0px));
+    background: rgba(2, 6, 23, 0.96);
+    border-top: 1px solid rgba(251, 191, 36, 0.45);
+    gap: 0.45rem;
+  }
+  .quiz-viewport-fixed #quiz-input {
+    font-size: 16px !important; /* iOS Safariの自動ズーム防止 */
+    min-height: 44px;
+    padding: 0.5rem 0.8rem;
+    border-radius: 0.9rem;
+  }
+  .quiz-viewport-fixed #btn-submit-answer {
+    min-width: 48px;
+    min-height: 44px;
+    padding: 0.5rem 0.85rem;
+    border-radius: 0.9rem;
+  }
+
+  /* スマホ文字入力中（キーボード表示時）：みんはや同様に上部を畳み入力欄と送信ボタンをキーボード直上に常時固定 */
+  body.quiz-mobile-typing .quiz-viewport-fixed {
+    padding: 0.25rem 0.35rem 0;
+    gap: 0.25rem !important;
+  }
+  body.quiz-mobile-typing .quiz-viewport-fixed .quiz-header {
+    padding: 0.2rem 0.45rem;
+  }
+  body.quiz-mobile-typing .quiz-viewport-fixed .quiz-card {
+    padding: 0.4rem 0.45rem 0;
+    gap: 0.35rem;
+    border-radius: 1rem 1rem 0 0;
+  }
+  body.quiz-mobile-typing .quiz-viewport-fixed .quiz-q-box {
+    padding: 0.5rem 0.65rem;
+  }
+  body.quiz-mobile-typing .quiz-viewport-fixed #quiz-question-text {
+    font-size: 0.92rem;
+    line-height: 1.4;
+  }
+  body.quiz-mobile-typing .quiz-viewport-fixed .quiz-actions-row {
+    display: none !important;
+  }
+  body.quiz-mobile-typing .quiz-viewport-fixed #quiz-form {
+    margin: 0 -0.45rem;
+    gap: 0.25rem;
+  }
+  body.quiz-mobile-typing .quiz-viewport-fixed #quiz-input-row {
+    padding: 0.35rem 0.45rem;
+  }
+
+  /* 縦幅が非常に狭い時（iPhone SE + 予測変換バーなど）：ヘッダーを畳んで問題文と入力バーを優先 */
+  body.quiz-mobile-tight .quiz-viewport-fixed .quiz-header {
+    display: none !important;
+  }
+  body.quiz-mobile-tight .quiz-viewport-fixed #hint-slots-container {
+    display: none !important;
+  }
+
+  /* 極端に狭い時（横画面キーボードなど）：入力欄と送信ボタンだけを常時最優先で残す */
+  body.quiz-mobile-ultra-tight .quiz-viewport-fixed {
+    justify-content: flex-end;
+    padding: 0;
+  }
+  body.quiz-mobile-ultra-tight .quiz-viewport-fixed .quiz-header,
+  body.quiz-mobile-ultra-tight .quiz-viewport-fixed .quiz-q-box-wrap,
+  body.quiz-mobile-ultra-tight .quiz-viewport-fixed #hint-slots-container,
+  body.quiz-mobile-ultra-tight .quiz-viewport-fixed .quiz-actions-row {
+    display: none !important;
+  }
+  body.quiz-mobile-ultra-tight .quiz-viewport-fixed .quiz-card {
+    flex: 0 0 auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+  body.quiz-mobile-ultra-tight .quiz-viewport-fixed #quiz-form {
+    margin: 0;
   }
 }
 
@@ -1112,7 +1250,7 @@ body.quiz-active {
   }
   .quiz-viewport-fixed .quiz-q-box-wrap {
     max-height: none;
-    min-height: 3.2rem;
+    min-height: 0;
   }
   .quiz-viewport-fixed #skill-letter-sub {
     display: none;
@@ -1141,7 +1279,7 @@ body.quiz-compact .quiz-viewport-fixed #quiz-question-text {
 }
 body.quiz-compact .quiz-viewport-fixed .quiz-q-box-wrap {
   max-height: none;
-  min-height: 3.2rem;
+  min-height: 0;
 }
 body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
   display: none;
@@ -1346,6 +1484,7 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
                 id="quiz-input"
                 type="text"
                 inputmode="text"
+                enterkeyhint="send"
                 autocomplete="off"
                 autocapitalize="off"
                 spellcheck="false"
@@ -1356,8 +1495,8 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
               />
 
               <button type="submit" id="btn-submit-answer" aria-label="回答を送信" class="quiz-focus-ring min-h-[46px] px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl soshage-btn-gold shimmer-sweep quiz-submit-btn font-black text-sm sm:text-lg flex items-center justify-center gap-1.5 shrink-0">
-                <i data-lucide="send" class="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true"></i>
-                <span>回答</span>
+                <i data-lucide="send" class="w-5 h-5" aria-hidden="true"></i>
+                <span class="hidden sm:inline">回答</span>
               </button>
             </div>
             <p id="quiz-input-error" role="alert" aria-live="assertive" class="hidden text-xs font-black text-rose-400 px-1">漢字・数字は使えません（かな・英字のみ）</p>
@@ -1365,13 +1504,13 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
             <!-- ヒント文字UI（「文字数を見る」→「一文字だけ見る」解放）＆ パス・一時停止 -->
             <div class="quiz-actions-row flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
-                <button type="button" id="skill-length" class="quiz-focus-ring min-h-[44px] px-3 py-2 rounded-xl bg-slate-950/90 border border-cyan-400/50 hover:border-cyan-300 text-cyan-300 font-black text-xs flex items-center gap-1.5 transition disabled:opacity-45 disabled:cursor-not-allowed">
+                <button type="button" id="skill-length" aria-label="文字数を見る" title="文字数を見る" class="quiz-focus-ring min-w-[44px] min-h-[44px] px-3 py-2 rounded-xl bg-slate-950/90 border border-cyan-400/50 hover:border-cyan-300 text-cyan-300 font-black text-xs flex items-center justify-center gap-1.5 transition disabled:opacity-45 disabled:cursor-not-allowed">
                   <i data-lucide="scan-line" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-                  <span id="skill-length-label">文字数を見る</span>
+                  <span id="skill-length-label" class="hidden sm:inline">文字数を見る</span>
                 </button>
-                <button type="button" id="skill-letter" disabled class="quiz-focus-ring min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-950/90 border border-purple-400/50 hover:border-purple-300 text-purple-300 font-black text-xs flex items-center gap-1.5 transition disabled:opacity-45 disabled:cursor-not-allowed text-left">
+                <button type="button" id="skill-letter" disabled aria-label="一文字だけ見る" title="一文字だけ見る" class="quiz-focus-ring min-w-[44px] min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-950/90 border border-purple-400/50 hover:border-purple-300 text-purple-300 font-black text-xs flex items-center justify-center gap-1.5 transition disabled:opacity-45 disabled:cursor-not-allowed text-left">
                   <i data-lucide="key-round" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-                  <span class="flex flex-col leading-tight">
+                  <span class="hidden sm:flex flex-col leading-tight">
                     <span id="skill-letter-label">一文字だけ見る</span>
                     <span id="skill-letter-sub" class="text-[10px] font-bold text-slate-400"></span>
                   </span>
@@ -1379,9 +1518,10 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
               </div>
 
               <div class="flex items-center gap-2">
-                <button type="button" id="btn-pass-question" class="quiz-focus-ring min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-950/85 border border-rose-500/60 hover:bg-rose-900 text-rose-200 font-black text-xs flex items-center gap-1.5 transition">
+                <button type="button" id="btn-pass-question" aria-label="パス（ライフ-1）" title="パス（ライフ-1）" class="quiz-focus-ring min-w-[44px] min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl bg-rose-950/85 border border-rose-500/60 hover:bg-rose-900 text-rose-200 font-black text-xs flex items-center justify-center gap-1.5 transition">
                   <i data-lucide="skip-forward" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-                  <span>パス（ライフ-1）</span>
+                  <span class="sm:hidden text-[11px] font-black tabular-nums">-1</span>
+                  <span class="hidden sm:inline">パス（ライフ-1）</span>
                 </button>
               </div>
             </div>
@@ -1747,17 +1887,70 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     wrapEl.classList.toggle('has-scroll-more', hasMore);
   }
 
-  function syncVisualViewport() {
+  let mobileBaseViewportH = window.innerHeight;
+  let mobileBlurTimer = null;
+  let mobileVvRafId = null;
+
+  function isMobileQuizViewport() {
+    return window.innerWidth < 640;
+  }
+
+  function applyVisualViewport() {
+    mobileVvRafId = null;
     const vv = window.visualViewport;
     const h = vv ? vv.height : window.innerHeight;
     const t = vv ? vv.offsetTop : 0;
+    const isMobile = isMobileQuizViewport();
+    const isQuizActive = document.body.classList.contains('quiz-active');
+    const inputEl = $('quiz-input');
+    const isInputFocused = !!(inputEl && document.activeElement === inputEl);
+
+    if (isMobile && !isInputFocused && h > mobileBaseViewportH) {
+      mobileBaseViewportH = h;
+    } else if (!isMobile) {
+      mobileBaseViewportH = h;
+    }
+
+    const keyboardOpen = isMobile && (
+      (mobileBaseViewportH - h > 110) ||
+      (window.innerHeight - h > 110)
+    );
+    const isMobileTyping = isQuizActive && isMobile && !session.isTutorial && !session.isPaused && (isInputFocused || keyboardOpen);
+    const isMobileTight = isMobileTyping && h < 300;
+    const isMobileUltraTight = isMobileTyping && h < 210;
+
     document.documentElement.style.setProperty('--vvh', `${Math.round(h)}px`);
     document.documentElement.style.setProperty('--vvt', `${Math.round(t)}px`);
-    document.body.classList.toggle('quiz-compact', h < 540);
+    document.body.classList.toggle('quiz-compact', !isMobile && h < 540);
+    document.body.classList.toggle('quiz-mobile-typing', isMobileTyping);
+    document.body.classList.toggle('quiz-mobile-tight', isMobileTight);
+    document.body.classList.toggle('quiz-mobile-ultra-tight', isMobileUltraTight);
+
+    if (isQuizActive && isMobile && isInputFocused && window.scrollY > 0 && t === 0) {
+      window.scrollTo(0, 0);
+    }
     updateQuestionScrollFade();
   }
+
+  function syncVisualViewport() {
+    applyVisualViewport();
+    if (mobileVvRafId) cancelAnimationFrame(mobileVvRafId);
+    mobileVvRafId = requestAnimationFrame(applyVisualViewport);
+  }
+
+  function scheduleMobileViewportSettle() {
+    syncVisualViewport();
+    setTimeout(syncVisualViewport, 60);
+    setTimeout(syncVisualViewport, 180);
+    setTimeout(syncVisualViewport, 360);
+  }
+
   syncVisualViewport();
   window.addEventListener('resize', syncVisualViewport);
+  window.addEventListener('orientationchange', () => {
+    mobileBaseViewportH = window.innerHeight;
+    scheduleMobileViewportSettle();
+  });
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', syncVisualViewport);
     window.visualViewport.addEventListener('scroll', syncVisualViewport);
@@ -2065,9 +2258,10 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     }
     if (viewName === 'quiz') {
       document.body.classList.add('quiz-active');
+      mobileBaseViewportH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : window.innerHeight);
       syncVisualViewport();
     } else {
-      document.body.classList.remove('quiz-active');
+      document.body.classList.remove('quiz-active', 'quiz-mobile-typing', 'quiz-mobile-tight', 'quiz-mobile-ultra-tight');
     }
 
     if (viewName === 'lobby') renderStageList();
@@ -2205,23 +2399,33 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     if (session.lengthRevealed) {
       lenBtn.disabled = true;
       if (lenLabel) lenLabel.textContent = '文字数';
+      lenBtn.setAttribute('aria-label', '文字数（開示済み）');
+      lenBtn.setAttribute('title', '文字数（開示済み）');
     } else {
       lenBtn.disabled = false;
       if (lenLabel) lenLabel.textContent = '文字数を見る';
+      lenBtn.setAttribute('aria-label', '文字数を見る');
+      lenBtn.setAttribute('title', '文字数を見る');
     }
 
     if (!session.lengthRevealed) {
       letBtn.disabled = true;
       if (letLabel) letLabel.textContent = '一文字だけ見る';
       if (letSub) letSub.textContent = '';
+      letBtn.setAttribute('aria-label', '一文字だけ見る（文字数開示後に解放）');
+      letBtn.setAttribute('title', '一文字だけ見る（文字数開示後に解放）');
     } else if (session.letterRevealed) {
       letBtn.disabled = true;
       if (letLabel) letLabel.textContent = 'ヒント使用済み';
       if (letSub) letSub.textContent = '';
+      letBtn.setAttribute('aria-label', 'ヒント使用済み');
+      letBtn.setAttribute('title', 'ヒント使用済み');
     } else {
       letBtn.disabled = false;
       if (letLabel) letLabel.textContent = '一文字だけ見る';
       if (letSub) letSub.textContent = 'ランダムに1文字を開示（1回）';
+      letBtn.setAttribute('aria-label', '一文字だけ見る');
+      letBtn.setAttribute('title', '一文字だけ見る');
     }
   }
 
@@ -2297,8 +2501,11 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     input.value = '';
     input.disabled = session.isTutorial;
     updateInputErrorState('none');
-    requestAnimationFrame(updateQuestionScrollFade);
-    if (!session.isTutorial) input.focus();
+    requestAnimationFrame(() => {
+      syncVisualViewport();
+      updateQuestionScrollFade();
+    });
+    if (!session.isTutorial && !isMobileQuizViewport()) input.focus();
   }
 
   function renderHintSlots() {
@@ -2473,6 +2680,7 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
       saveState.totalPlayed += 1;
       recordHistory(q, isPass ? 'PASS' : rawInput, isCorrect);
     }
+    if (isMobileQuizViewport()) $('quiz-input').blur();
     $('quiz-input').disabled = true;
 
     if (isCorrect) {
@@ -3162,6 +3370,31 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     if (qScroll) qScroll.addEventListener('scroll', updateQuestionScrollFade);
 
     const input = $('quiz-input');
+    input.addEventListener('focus', () => {
+      if (mobileBlurTimer) {
+        clearTimeout(mobileBlurTimer);
+        mobileBlurTimer = null;
+      }
+      if (isMobileQuizViewport() && !session.isTutorial) {
+        scheduleMobileViewportSettle();
+      }
+    });
+    input.addEventListener('blur', () => {
+      if (isMobileQuizViewport()) {
+        if (mobileBlurTimer) clearTimeout(mobileBlurTimer);
+        mobileBlurTimer = setTimeout(() => {
+          mobileBlurTimer = null;
+          scheduleMobileViewportSettle();
+        }, 120);
+      }
+    });
+    const submitBtnEl = $('btn-submit-answer');
+    if (submitBtnEl) {
+      // iOSでキーボード表示中に送信ボタンをタップした際、blurによるレイアウト変化より先に送信を確定させる
+      submitBtnEl.addEventListener('mousedown', (e) => {
+        if (isMobileQuizViewport()) e.preventDefault();
+      });
+    }
     input.addEventListener('compositionend', () => {
       const invalid = hasInvalidChars(input.value);
       updateInputErrorState(invalid ? 'invalid' : 'none');
