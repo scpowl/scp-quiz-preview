@@ -1784,6 +1784,10 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     radial-gradient(circle at 50% 50%, transparent 28%, rgba(4, 6, 12, 0.9) 100%);
 }
 
+
+@keyframes title-start-blink { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+#btn-title-start { background: none !important; border: none !important; box-shadow: none !important; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.65), 0 0 18px rgba(255,255,255,0.35); animation: title-start-blink 2.4s ease-in-out infinite; cursor: pointer; }
+#view-title { cursor: pointer; }
 </style>
 </head>
 <body class="text-slate-100 antialiased selection:bg-amber-400 selection:text-slate-950">
@@ -1826,8 +1830,7 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
         SCP QUIZアリーナ
       </h1>
 
-      <button id="btn-title-start" class="mt-2 px-12 py-4 rounded-2xl soshage-btn-gold shimmer-sweep font-vegas font-black text-xl sm:text-2xl tracking-[0.2em] flex items-center gap-3">
-        <i data-lucide="play" class="w-6 h-6 fill-current"></i>
+      <button id="btn-title-start" class="mt-2 font-vegas font-black text-2xl sm:text-3xl tracking-[0.35em]">
         <span>START</span>
       </button>
     </div>
@@ -4357,6 +4360,7 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
   // --- Events ---
   function bindEvents() {
     $('btn-title-start').addEventListener('click', enterFromTitle);
+    $('view-title').addEventListener('click', enterFromTitle);
     $('nav-lobby').addEventListener('click', () => switchView('lobby'));
     $('nav-tutorial').addEventListener('click', startTutorial);
 
