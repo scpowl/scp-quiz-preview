@@ -321,7 +321,7 @@ body {
   100% { box-shadow: 0 0 42px rgba(251, 191, 36, 0.9), inset 0 0 28px rgba(253, 224, 71, 0.65); }
 }
 
-.cutin-band {
+.cutin-band { will-change: transform, opacity; -webkit-transition: transform .35s cubic-bezier(.2,1.4,.3,1), opacity .2s ease;
   transform: skewX(-12deg) scaleY(0);
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1346,29 +1346,6 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
   .shimmer-sweep::after {
     animation: none !important;
     display: none !important;
-  }
-  .cutin-band,
-  .cutin-text,
-  .cutin-char-wrap {
-    transition: opacity 0.12s ease !important;
-  }
-  #cutin-overlay.active .cutin-band {
-    transform: skewX(-12deg) scaleY(1);
-  }
-  #cutin-overlay.active .cutin-text,
-  #cutin-overlay.active .cutin-char-wrap {
-    transform: none;
-    opacity: 1;
-  }
-  .result-brush-char.show {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  #quiz-question-text > .tw-char {
-    animation: none !important;
-    opacity: 1 !important;
-    visibility: visible !important;
   }
 }
 
@@ -2714,7 +2691,8 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     badge.textContent = badgeText;
     head.textContent = headline;
 
-    overlay.classList.add('active');
+    void overlay.offsetWidth;
+    requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.add('active')));
     if (!session.isTutorial) {
       overlay.focus({ preventScroll: true });
     }
@@ -2842,6 +2820,7 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
   }
 
   function triggerResultTransition(isWin, isTimeUp = false) {
+    const _qi = $('quiz-input'); if (_qi) _qi.blur();
     session.active = false;
     session.isTransitioning = true;
     clearInterval(session.timerId);
@@ -3036,20 +3015,6 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     let lastSpawnProgress = -0.05;
     overlay.classList.add('active');
 
-    if (reduced) {
-      ctx.drawImage(brushBuffer, 0, 0, viewW, viewH);
-      charSpans.forEach((span) => span.classList.add('show'));
-      setTimeout(() => {
-        window.removeEventListener('resize', onResizeResult);
-        renderResultScreen(isWin);
-        switchView('result');
-        overlay.classList.remove('active');
-        ctx.clearRect(0, 0, viewW, viewH);
-        textBand.innerHTML = '';
-        session.isTransitioning = false;
-      }, TIMING.HOLD_MS);
-      return;
-    }
 
     const startTime = performance.now();
     const totalMs = TIMING.STROKE_MS + TIMING.TEXT_MS + TIMING.HOLD_MS;
