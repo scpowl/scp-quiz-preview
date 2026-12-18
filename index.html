@@ -1300,6 +1300,31 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
   display: none;
 }
 
+/* タイプライター演出 */
+@keyframes typewriter-reveal {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+#quiz-question-text > .tw-char {
+  --stagger-time: 0.032s;
+  display: inline;
+  animation: typewriter-reveal 0.06s ease-out both;
+  animation-delay: calc(var(--sibling-index, 1) * var(--stagger-time));
+}
+
+@supports (animation-delay: calc(sibling-index() * 0.1s)) {
+  #quiz-question-text > .tw-char {
+    animation-delay: calc(sibling-index() * var(--stagger-time));
+  }
+}
+
 /* prefers-reduced-motion: 点滅・激しい揺れ・回転を静的な強調に置換 */
 @media (prefers-reduced-motion: reduce) {
   .pachinko-sunburst {
@@ -1339,6 +1364,11 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+  #quiz-question-text > .tw-char {
+    animation: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
   }
 }
 
@@ -2512,6 +2542,32 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     return session.deck[session.index % session.deck.length];
   }
 
+  const supportsSiblingIndex =
+    typeof CSS !== 'undefined' &&
+    typeof CSS.supports === 'function' &&
+    CSS.supports('animation-delay: calc(sibling-index() * 0.1s)');
+
+  function renderTypewriter(text) {
+    const container = $('quiz-question-text');
+    container.textContent = '';
+
+    const fragment = document.createDocumentFragment();
+    Array.from(String(text || '')).forEach((ch) => {
+      const span = document.createElement('span');
+      span.className = 'tw-char';
+      span.textContent = ch;
+      fragment.appendChild(span);
+    });
+
+    container.appendChild(fragment);
+
+    if (!supportsSiblingIndex) {
+      [...container.children].forEach((el, index) => {
+        el.style.setProperty('--sibling-index', index + 1);
+      });
+    }
+  }
+
   function loadQuestion() {
     const q = currentQuestion();
     session.revealedIndices = new Set();
@@ -2521,7 +2577,7 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     const stageLabel = $('quiz-stage-label');
     if (stageLabel) stageLabel.textContent = `STAGE ${session.stage.num}`;
     $('quiz-progress-badge').textContent = `Q ${session.index + 1} / ${session.deck.length}`;
-    $('quiz-question-text').textContent = q.question;
+    renderTypewriter(q.question);
 
     const qScroll = $('quiz-q-scroll');
     if (qScroll) qScroll.scrollTop = 0;
