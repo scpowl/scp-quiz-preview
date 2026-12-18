@@ -989,10 +989,41 @@ html.quiz-active-lock {
   overflow: hidden;
   overscroll-behavior: none;
   height: 100%;
+  touch-action: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html.quiz-active-lock::-webkit-scrollbar,
+body.quiz-active::-webkit-scrollbar,
+.quiz-viewport-fixed::-webkit-scrollbar,
+.quiz-viewport-fixed .quiz-q-box::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 body.quiz-active {
   overflow: hidden;
   overscroll-behavior: none;
+  touch-action: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.quiz-viewport-fixed {
+  touch-action: none;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.quiz-viewport-fixed button,
+.quiz-viewport-fixed input,
+.quiz-viewport-fixed a {
+  touch-action: manipulation;
+}
+.quiz-viewport-fixed .quiz-q-box {
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 @media (max-width: 639px) {
   /* iOS Safariのドキュメント自動スクロール自体を物理的に抑止 */
@@ -1105,8 +1136,7 @@ body.quiz-active {
   }
   .quiz-viewport-fixed #hint-slots-container {
     max-height: 4.5rem;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    overflow: hidden;
   }
   .quiz-viewport-fixed .quiz-actions-row {
     padding: 0;
@@ -2046,6 +2076,98 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     window.visualViewport.addEventListener('scroll', syncVisualViewport);
   }
 
+  // --- クイズ画面専用：拡大縮小の完全無効化 ＆ 問題文エリア以外のスクロール・ラバーバンド完全固定 ---
+  const BASE_VIEWPORT_CONTENT = 'width=device-width, initial-scale=1.0, interactive-widget=resizes-content';
+  const LOCKED_VIEWPORT_CONTENT = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, interactive-widget=resizes-content';
+
+  function setQuizViewportZoomLock(locked) {
+    const meta = document.querySelector('meta[name="viewport"]');
+    if (meta) {
+      meta.setAttribute('content', locked ? LOCKED_VIEWPORT_CONTENT : BASE_VIEWPORT_CONTENT);
+    }
+  }
+
+  let qTouchStartY = 0;
+
+  document.addEventListener('touchstart', (e) => {
+    if (!document.body.classList.contains('quiz-active')) return;
+    // 2本指以上のピンチズームを即時遮断
+    if (e.touches.length > 1) {
+      e.preventDefault();
+      return;
+    }
+    qTouchStartY = e.touches[0].clientY;
+  }, { passive: false });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!document.body.classList.contains('quiz-active')) return;
+    // ピンチズーム遮断
+    if (e.touches.length > 1) {
+      e.preventDefault();
+      return;
+    }
+    // 問題文テーブル(#quiz-q-scroll)の内側のみ縦スクロールを許可し、それ以外は完全固定
+    const qScroll = $('quiz-q-scroll');
+    const inQuestionBox = !!(qScroll && qScroll.contains(e.target));
+    if (!inQuestionBox) {
+      e.preventDefault();
+      return;
+    }
+    // 問題文が枠内に収まっている場合、または上下端からのオーバースクロール（Safariのラバーバンド）を遮断
+    const maxScroll = qScroll.scrollHeight - qScroll.clientHeight;
+    if (maxScroll <= 1) {
+      e.preventDefault();
+      return;
+    }
+    const deltaY = e.touches[0].clientY - qTouchStartY;
+    const atTop = qScroll.scrollTop <= 0 && deltaY > 0;
+    const atBottom = qScroll.scrollTop >= maxScroll - 1 && deltaY < 0;
+    if (atTop || atBottom) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  // iOS Safari 固有のピンチジェスチャーイベントを完全遮断
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
+    document.addEventListener(evt, (e) => {
+      if (document.body.classList.contains('quiz-active')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+  });
+
+  // ダブルタップ拡大防止（入力欄のカーソル操作は妨げない）
+  let lastQuizTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    if (!document.body.classList.contains('quiz-active')) return;
+    if (e.target && e.target.closest && e.target.closest('input, textarea, button, a')) return;
+    const now = Date.now();
+    if (now - lastQuizTouchEnd <= 300) {
+      e.preventDefault();
+    }
+    lastQuizTouchEnd = now;
+  }, { passive: false });
+
+  // PC / iPad のトラックパッドピンチ・Ctrl+ホイール・Ctrl+± による拡大縮小もクイズ中は無効化
+  document.addEventListener('wheel', (e) => {
+    if (!document.body.classList.contains('quiz-active')) return;
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      return;
+    }
+    const qScroll = $('quiz-q-scroll');
+    if (!qScroll || !qScroll.contains(e.target)) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  document.addEventListener('keydown', (e) => {
+    if (!document.body.classList.contains('quiz-active')) return;
+    if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '_', '0'].includes(e.key)) {
+      e.preventDefault();
+    }
+  });
+
   function announceLiveStatus(message) {
     const live = $('quiz-live-status');
     if (!live) return;
@@ -2349,12 +2471,14 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     if (viewName === 'quiz') {
       document.documentElement.classList.add('quiz-active-lock');
       document.body.classList.add('quiz-active');
+      setQuizViewportZoomLock(true);
       window.scrollTo(0, 0);
       mobileBaseViewportH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : window.innerHeight);
       syncVisualViewport();
     } else {
       document.documentElement.classList.remove('quiz-active-lock');
       document.body.classList.remove('quiz-active', 'quiz-kb-open');
+      setQuizViewportZoomLock(false);
     }
 
     if (viewName === 'lobby') renderStageList();
