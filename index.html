@@ -978,8 +978,10 @@ body.quiz-active {
   position: fixed;
   left: 0;
   right: 0;
-  top: var(--vvt, 0px);
+  top: 0;
   height: var(--vvh, 100dvh);
+  transform: translate3d(0, var(--vvt, 0px), 0);
+  will-change: transform;
   z-index: 30;
   padding: 0.6rem 0.75rem;
   max-width: 56rem;
@@ -1001,12 +1003,11 @@ body.quiz-active {
   .quiz-viewport-fixed {
     padding: 0.45rem 0.5rem 0;
     gap: 0.45rem !important;
-    transition: height 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: none;
   }
   .quiz-viewport-fixed .quiz-header {
     padding: 0.3rem 0.55rem;
     border-radius: 0.9rem;
-    transition: padding 0.16s ease, opacity 0.16s ease;
   }
   .quiz-viewport-fixed .quiz-card {
     padding: 0.65rem 0.65rem 0;
@@ -1890,6 +1891,8 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
   let mobileBaseViewportH = window.innerHeight;
   let mobileBlurTimer = null;
   let mobileVvRafId = null;
+  let lastAppliedH = -1;
+  let lastAppliedT = -1;
 
   function isMobileQuizViewport() {
     return window.innerWidth < 640;
@@ -1899,7 +1902,7 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     mobileVvRafId = null;
     const vv = window.visualViewport;
     const h = vv ? vv.height : window.innerHeight;
-    const t = vv ? vv.offsetTop : 0;
+    let t = vv ? vv.offsetTop : 0;
     const isMobile = isMobileQuizViewport();
     const isQuizActive = document.body.classList.contains('quiz-active');
     const inputEl = $('quiz-input');
@@ -1915,26 +1918,38 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
       (mobileBaseViewportH - h > 110) ||
       (window.innerHeight - h > 110)
     );
-    const isMobileTyping = isQuizActive && isMobile && !session.isTutorial && !session.isPaused && (isInputFocused || keyboardOpen);
+
+    // iOS 26 Safari 等の「キーボード閉じ後も offsetTop > 0 が残る」不具合対策
+    if (!keyboardOpen && !isInputFocused && Math.abs(h - window.innerHeight) < 2) {
+      t = 0;
+    }
+
+    // focus直後ではなく、実際にキーボード領域が出た後だけ省スペース化する
+    const isMobileTyping = isQuizActive && isMobile && !session.isTutorial && !session.isPaused && keyboardOpen;
     const isMobileTight = isMobileTyping && h < 300;
     const isMobileUltraTight = isMobileTyping && h < 210;
 
-    document.documentElement.style.setProperty('--vvh', `${Math.round(h)}px`);
-    document.documentElement.style.setProperty('--vvt', `${Math.round(t)}px`);
+    const nextH = Math.round(h);
+    const nextT = Math.round(t);
+    if (Math.abs(nextH - lastAppliedH) >= 1) {
+      document.documentElement.style.setProperty('--vvh', `${nextH}px`);
+      lastAppliedH = nextH;
+    }
+    if (Math.abs(nextT - lastAppliedT) >= 1) {
+      document.documentElement.style.setProperty('--vvt', `${nextT}px`);
+      lastAppliedT = nextT;
+    }
+
     document.body.classList.toggle('quiz-compact', !isMobile && h < 540);
     document.body.classList.toggle('quiz-mobile-typing', isMobileTyping);
     document.body.classList.toggle('quiz-mobile-tight', isMobileTight);
     document.body.classList.toggle('quiz-mobile-ultra-tight', isMobileUltraTight);
 
-    if (isQuizActive && isMobile && isInputFocused && window.scrollY > 0 && t === 0) {
-      window.scrollTo(0, 0);
-    }
     updateQuestionScrollFade();
   }
 
   function syncVisualViewport() {
-    applyVisualViewport();
-    if (mobileVvRafId) cancelAnimationFrame(mobileVvRafId);
+    if (mobileVvRafId) return;
     mobileVvRafId = requestAnimationFrame(applyVisualViewport);
   }
 
