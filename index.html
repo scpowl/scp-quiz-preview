@@ -1300,13 +1300,6 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
   display: none;
 }
 
-
-body.quiz-kb-open .quiz-viewport-fixed .quiz-q-box-wrap {
-  flex: 0 0 auto;
-  height: calc(var(--vvh-base, 100dvh) * 0.42);
-  min-height: calc(var(--vvh-base, 100dvh) * 0.42);
-}
-
 /* タイプライター演出 */
 @keyframes typewriter-reveal {
   from {
@@ -1984,11 +1977,10 @@ body.quiz-kb-open .quiz-viewport-fixed .quiz-q-box-wrap {
     }
 
     const rootStyle = document.documentElement.style;
-    const nextH = Math.round(h);
+    const nextH = Math.round(keyboardOpen ? mobileBaseViewportH : h);
     const nextT = Math.round(t);
     if (nextH !== lastAppliedH) {
       rootStyle.setProperty('--vvh', `${nextH}px`);
-      if (!keyboardOpen) rootStyle.setProperty('--vvh-base', `${Math.round(mobileBaseViewportH)}px`);
       lastAppliedH = nextH;
     }
     if (nextT !== lastAppliedT) {
