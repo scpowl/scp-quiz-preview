@@ -320,7 +320,9 @@ body {
 
 .cutin-band {
   transform: skewX(-12deg) scaleY(0);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-transition: -webkit-transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
 }
 #cutin-overlay.active .cutin-band { transform: skewX(-12deg) scaleY(1); }
 
@@ -329,7 +331,9 @@ body {
   flex: 0 1 auto;
   transform: translateX(-80px) scale(0.8);
   opacity: 0;
-  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.04s, opacity 0.18s ease 0.04s;
+  -webkit-transition: -webkit-transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.04s, opacity 0.2s ease 0.04s;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.04s, opacity 0.2s ease 0.04s;
+  will-change: transform, opacity;
 }
 #cutin-overlay.active .cutin-text { transform: translateX(0) scale(1); opacity: 1; }
 
@@ -346,7 +350,9 @@ body {
   margin-left: 8px;
   transform: translateX(90px) scale(0.95);
   opacity: 0;
+  -webkit-transition: -webkit-transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.03s, opacity 0.2s ease 0.03s;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.03s, opacity 0.2s ease 0.03s;
+  will-change: transform, opacity;
 }
 @media (min-width: 640px) {
   .cutin-char-wrap {
@@ -534,6 +540,15 @@ body {
   justify-content: center;
   background: transparent;
 }
+@media (max-width: 639px) {
+  #cutin-result-overlay {
+    top: 0;
+    bottom: auto;
+    height: var(--vvh, 100dvh);
+    transform: translate3d(0, var(--vvt, 0px), 0);
+    will-change: transform;
+  }
+}
 #cutin-result-overlay.active {
   pointer-events: auto;
   opacity: 1;
@@ -574,6 +589,7 @@ body {
   will-change: transform, opacity;
 }
 .result-brush-char.show {
+  -webkit-animation: resultBrushCharPop var(--char-dur, 260ms) cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
   animation: resultBrushCharPop var(--char-dur, 260ms) cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 @keyframes resultBrushCharPop {
@@ -989,41 +1005,10 @@ html.quiz-active-lock {
   overflow: hidden;
   overscroll-behavior: none;
   height: 100%;
-  touch-action: none;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-html.quiz-active-lock::-webkit-scrollbar,
-body.quiz-active::-webkit-scrollbar,
-.quiz-viewport-fixed::-webkit-scrollbar,
-.quiz-viewport-fixed .quiz-q-box::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
 }
 body.quiz-active {
   overflow: hidden;
   overscroll-behavior: none;
-  touch-action: none;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.quiz-viewport-fixed {
-  touch-action: none;
-  overscroll-behavior: none;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.quiz-viewport-fixed button,
-.quiz-viewport-fixed input,
-.quiz-viewport-fixed a {
-  touch-action: manipulation;
-}
-.quiz-viewport-fixed .quiz-q-box {
-  touch-action: pan-y;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 @media (max-width: 639px) {
   /* iOS Safariのドキュメント自動スクロール自体を物理的に抑止 */
@@ -1136,7 +1121,8 @@ body.quiz-active {
   }
   .quiz-viewport-fixed #hint-slots-container {
     max-height: 4.5rem;
-    overflow: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .quiz-viewport-fixed .quiz-actions-row {
     padding: 0;
@@ -1347,11 +1333,8 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
   display: none;
 }
 
-/* prefers-reduced-motion: 点滅・激しい揺れ・回転を静的な強調に置換 */
+/* prefers-reduced-motion: 激しい画面揺れ・強点滅のみ抑制し、カットインの基本演出は維持 */
 @media (prefers-reduced-motion: reduce) {
-  .pachinko-sunburst {
-    animation: none !important;
-  }
   .pachinko-strobe {
     animation: none !important;
     box-shadow: 0 0 0 3px var(--neon-gold), 0 0 20px rgba(251, 191, 36, 0.55) !important;
@@ -1368,24 +1351,6 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
   .shimmer-sweep::after {
     animation: none !important;
     display: none !important;
-  }
-  .cutin-band,
-  .cutin-text,
-  .cutin-char-wrap {
-    transition: opacity 0.12s ease !important;
-  }
-  #cutin-overlay.active .cutin-band {
-    transform: skewX(-12deg) scaleY(1);
-  }
-  #cutin-overlay.active .cutin-text,
-  #cutin-overlay.active .cutin-char-wrap {
-    transform: none;
-    opacity: 1;
-  }
-  .result-brush-char.show {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
   }
 }
 
@@ -2076,98 +2041,6 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     window.visualViewport.addEventListener('scroll', syncVisualViewport);
   }
 
-  // --- クイズ画面専用：拡大縮小の完全無効化 ＆ 問題文エリア以外のスクロール・ラバーバンド完全固定 ---
-  const BASE_VIEWPORT_CONTENT = 'width=device-width, initial-scale=1.0, interactive-widget=resizes-content';
-  const LOCKED_VIEWPORT_CONTENT = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, interactive-widget=resizes-content';
-
-  function setQuizViewportZoomLock(locked) {
-    const meta = document.querySelector('meta[name="viewport"]');
-    if (meta) {
-      meta.setAttribute('content', locked ? LOCKED_VIEWPORT_CONTENT : BASE_VIEWPORT_CONTENT);
-    }
-  }
-
-  let qTouchStartY = 0;
-
-  document.addEventListener('touchstart', (e) => {
-    if (!document.body.classList.contains('quiz-active')) return;
-    // 2本指以上のピンチズームを即時遮断
-    if (e.touches.length > 1) {
-      e.preventDefault();
-      return;
-    }
-    qTouchStartY = e.touches[0].clientY;
-  }, { passive: false });
-
-  document.addEventListener('touchmove', (e) => {
-    if (!document.body.classList.contains('quiz-active')) return;
-    // ピンチズーム遮断
-    if (e.touches.length > 1) {
-      e.preventDefault();
-      return;
-    }
-    // 問題文テーブル(#quiz-q-scroll)の内側のみ縦スクロールを許可し、それ以外は完全固定
-    const qScroll = $('quiz-q-scroll');
-    const inQuestionBox = !!(qScroll && qScroll.contains(e.target));
-    if (!inQuestionBox) {
-      e.preventDefault();
-      return;
-    }
-    // 問題文が枠内に収まっている場合、または上下端からのオーバースクロール（Safariのラバーバンド）を遮断
-    const maxScroll = qScroll.scrollHeight - qScroll.clientHeight;
-    if (maxScroll <= 1) {
-      e.preventDefault();
-      return;
-    }
-    const deltaY = e.touches[0].clientY - qTouchStartY;
-    const atTop = qScroll.scrollTop <= 0 && deltaY > 0;
-    const atBottom = qScroll.scrollTop >= maxScroll - 1 && deltaY < 0;
-    if (atTop || atBottom) {
-      e.preventDefault();
-    }
-  }, { passive: false });
-
-  // iOS Safari 固有のピンチジェスチャーイベントを完全遮断
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
-    document.addEventListener(evt, (e) => {
-      if (document.body.classList.contains('quiz-active')) {
-        e.preventDefault();
-      }
-    }, { passive: false });
-  });
-
-  // ダブルタップ拡大防止（入力欄のカーソル操作は妨げない）
-  let lastQuizTouchEnd = 0;
-  document.addEventListener('touchend', (e) => {
-    if (!document.body.classList.contains('quiz-active')) return;
-    if (e.target && e.target.closest && e.target.closest('input, textarea, button, a')) return;
-    const now = Date.now();
-    if (now - lastQuizTouchEnd <= 300) {
-      e.preventDefault();
-    }
-    lastQuizTouchEnd = now;
-  }, { passive: false });
-
-  // PC / iPad のトラックパッドピンチ・Ctrl+ホイール・Ctrl+± による拡大縮小もクイズ中は無効化
-  document.addEventListener('wheel', (e) => {
-    if (!document.body.classList.contains('quiz-active')) return;
-    if (e.ctrlKey || e.metaKey) {
-      e.preventDefault();
-      return;
-    }
-    const qScroll = $('quiz-q-scroll');
-    if (!qScroll || !qScroll.contains(e.target)) {
-      e.preventDefault();
-    }
-  }, { passive: false });
-
-  document.addEventListener('keydown', (e) => {
-    if (!document.body.classList.contains('quiz-active')) return;
-    if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '_', '0'].includes(e.key)) {
-      e.preventDefault();
-    }
-  });
-
   function announceLiveStatus(message) {
     const live = $('quiz-live-status');
     if (!live) return;
@@ -2471,14 +2344,12 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     if (viewName === 'quiz') {
       document.documentElement.classList.add('quiz-active-lock');
       document.body.classList.add('quiz-active');
-      setQuizViewportZoomLock(true);
       window.scrollTo(0, 0);
       mobileBaseViewportH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : window.innerHeight);
       syncVisualViewport();
     } else {
       document.documentElement.classList.remove('quiz-active-lock');
       document.body.classList.remove('quiz-active', 'quiz-kb-open');
-      setQuizViewportZoomLock(false);
     }
 
     if (viewName === 'lobby') renderStageList();
@@ -2839,10 +2710,20 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     badge.textContent = badgeText;
     head.textContent = headline;
 
-    overlay.classList.add('active');
-    if (!session.isTutorial) {
-      overlay.focus({ preventScroll: true });
-    }
+    // 初期状態（scaleY(0) / translateX）を確実にペイントさせてから次フレームで .active を付与（iOS Safariのtransitionスキップ防止）
+    overlay.classList.remove('active');
+    void overlay.offsetWidth;
+    let activateRaf1 = null;
+    let activateRaf2 = null;
+    activateRaf1 = requestAnimationFrame(() => {
+      activateRaf2 = requestAnimationFrame(() => {
+        if (finished) return;
+        overlay.classList.add('active');
+        if (!session.isTutorial) {
+          overlay.focus({ preventScroll: true });
+        }
+      });
+    });
 
     let finished = false;
     const onKeySkip = (e) => {
@@ -2852,6 +2733,8 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
       }
     };
     const cleanup = () => {
+      if (activateRaf1) cancelAnimationFrame(activateRaf1);
+      if (activateRaf2) cancelAnimationFrame(activateRaf2);
       clearTimeout(session.cutinTimerId);
       overlay.removeEventListener('click', finish);
       document.removeEventListener('keydown', onKeySkip);
@@ -2971,6 +2854,9 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
     session.isTransitioning = true;
     clearInterval(session.timerId);
     clearTimeout(session.cutinTimerId);
+    if (isMobileQuizViewport() && $('quiz-input')) {
+      $('quiz-input').blur();
+    }
 
     // 自己ベスト（残り時間）＆新規解放ステージの判定
     const stageId = session.stage.id;
@@ -3072,8 +2958,8 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
 
     function rebuildResultCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      viewW = window.innerWidth;
-      viewH = window.innerHeight;
+      viewW = overlay.clientWidth || (window.visualViewport ? Math.round(window.visualViewport.width) : window.innerWidth);
+      viewH = overlay.clientHeight || (window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight);
       canvas.width = Math.floor(viewW * dpr);
       canvas.height = Math.floor(viewH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3157,24 +3043,11 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
       return span;
     });
 
-    let textStarted = false;
     let lastSpawnProgress = -0.05;
+    const shownChars = new Array(charSpans.length).fill(false);
     overlay.classList.add('active');
-
-    if (reduced) {
-      ctx.drawImage(brushBuffer, 0, 0, viewW, viewH);
-      charSpans.forEach((span) => span.classList.add('show'));
-      setTimeout(() => {
-        window.removeEventListener('resize', onResizeResult);
-        renderResultScreen(isWin);
-        switchView('result');
-        overlay.classList.remove('active');
-        ctx.clearRect(0, 0, viewW, viewH);
-        textBand.innerHTML = '';
-        session.isTransitioning = false;
-      }, TIMING.HOLD_MS);
-      return;
-    }
+    void overlay.offsetWidth;
+    rebuildResultCanvas();
 
     const startTime = performance.now();
     const totalMs = TIMING.STROKE_MS + TIMING.TEXT_MS + TIMING.HOLD_MS;
@@ -3228,13 +3101,14 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
       }
       ctx.restore();
 
-      if (elapsed >= TIMING.STROKE_MS && !textStarted) {
-        textStarted = true;
-        charSpans.forEach((span) => {
-          setTimeout(() => {
-            span.classList.add('show');
-          }, Number(span.dataset.delay));
-        });
+      if (elapsed >= TIMING.STROKE_MS) {
+        const textElapsed = elapsed - TIMING.STROKE_MS;
+        for (let ci = 0; ci < charSpans.length; ci++) {
+          if (!shownChars[ci] && textElapsed >= Number(charSpans[ci].dataset.delay)) {
+            shownChars[ci] = true;
+            charSpans[ci].classList.add('show');
+          }
+        }
       }
 
       if (elapsed < totalMs) {
