@@ -1340,29 +1340,6 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
   }
 }
 
-/* prefers-reduced-motion: 点滅・激しい揺れ・回転を静的な強調に置換 */
-@media (prefers-reduced-motion: reduce) {
-  .pachinko-sunburst {
-    animation: none !important;
-  }
-  .pachinko-strobe {
-    animation: none !important;
-    box-shadow: 0 0 0 3px var(--neon-gold), 0 0 20px rgba(251, 191, 36, 0.55) !important;
-  }
-  .screen-shake-intense,
-  .animate-shake {
-    animation: none !important;
-  }
-  #damage-vignette.active {
-    animation: none !important;
-    opacity: 0.55;
-    transition: opacity 0.2s ease;
-  }
-  .shimmer-sweep::after {
-    animation: none !important;
-    display: none !important;
-  }
-}
 
 
 /* --- Stage Help Button, Stage Info Table Modal & LOUNGE Config Modal --- */
@@ -2650,7 +2627,8 @@ body.quiz-compact .quiz-viewport-fixed #skill-letter-sub {
   }
 
   function prefersReducedMotion() {
-    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // 視差効果を減らす設定を無視し、カットイン等のアニメーションを常に再生する
+    return false;
   }
 
   // --- モーダル共通フォーカス管理（フォーカストラップ＆Escape復帰） ---
